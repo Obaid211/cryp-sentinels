@@ -102,7 +102,7 @@ export const Navbar = ({
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#e5e5e5] bg-[#faf9f5]/95 backdrop-blur-sm shadow-sm select-none">
+    <header className="sticky top-0 z-50 w-full border-b border-[#e5e5e5] bg-[#faf9f5] shadow-sm select-none">
       {/* Row 1: Top Utility Bar */}
       <div className="flex h-8 sm:h-9 w-full items-center justify-between border-b border-[#e5e5e5] px-3 sm:px-6 text-[10px] sm:text-[11px] uppercase tracking-wider font-mono text-tertiary overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">

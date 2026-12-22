@@ -229,7 +229,7 @@ export const ExecutiveDashboard = ({
         </div>
 
         {/* KPI 2 */}
-        <div className="border border-secondary bg-white p-6 shadow-flat">
+        <div className="border border-[#e5e5e5] border-l-4 border-l-severity-critical bg-white p-6 shadow-flat-sm">
           <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-severity-critical">
             <span className="font-bold">Critical Risk (≥80)</span>
             <ShieldAlert className="h-4 w-4 text-severity-critical" />
@@ -399,15 +399,23 @@ export const ExecutiveDashboard = ({
 
           <div className="h-64 mt-4">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={key_type_breakdown} margin={{ top: 10, right: 10, left: -20, bottom: 20 }}>
-                <XAxis 
-                  dataKey="key_type" 
-                  tick={{ fontSize: 10, fontFamily: 'Geist Mono' }} 
-                  interval={0}
-                  angle={-15}
-                  textAnchor="end"
+              <BarChart
+                layout="vertical"
+                data={key_type_breakdown}
+                margin={{ top: 4, right: 16, left: 4, bottom: 4 }}
+              >
+                <XAxis
+                  type="number"
+                  allowDecimals={false}
+                  tick={{ fontSize: 10, fontFamily: 'Geist Mono' }}
                 />
-                <YAxis tick={{ fontSize: 10, fontFamily: 'Geist Mono' }} allowDecimals={false} />
+                <YAxis
+                  type="category"
+                  dataKey="key_type"
+                  width={112}
+                  tick={{ fontSize: 10, fontFamily: 'Geist Mono' }}
+                  interval={0}
+                />
                 <Tooltip 
                   contentStyle={{ 
                     backgroundColor: '#ffffff', 
@@ -417,7 +425,7 @@ export const ExecutiveDashboard = ({
                     fontSize: '11px'
                   }} 
                 />
-                <Bar dataKey="count" fill="#ff3300" stroke="#111111" strokeWidth={1} />
+                <Bar dataKey="count" fill="#ff3300" stroke="#111111" strokeWidth={1} maxBarSize={18} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -534,7 +542,7 @@ export const ExecutiveDashboard = ({
               </button>
               <button
                 onClick={() => setQueueSourceFilter('tls')}
-                className={`px-2 py-1 font-bold transition-colors ${
+                className={`px-2 py-1 font-bold whitespace-nowrap transition-colors ${
                   queueSourceFilter === 'tls' ? 'bg-secondary text-white' : 'text-tertiary hover:text-secondary'
                 }`}
               >
@@ -542,7 +550,7 @@ export const ExecutiveDashboard = ({
               </button>
               <button
                 onClick={() => setQueueSourceFilter('non_tls')}
-                className={`px-2 py-1 font-bold transition-colors ${
+                className={`px-2 py-1 font-bold whitespace-nowrap transition-colors ${
                   queueSourceFilter === 'non_tls' ? 'bg-secondary text-white' : 'text-tertiary hover:text-secondary'
                 }`}
               >
@@ -620,7 +628,7 @@ export const ExecutiveDashboard = ({
                     </td>
                     <td className="py-3 px-3">
                       <span className={asset.days_to_expiry <= 30 ? 'text-severity-critical font-bold' : 'text-tertiary'}>
-                        {asset.days_to_expiry} days
+                        {asset.days_to_expiry ?? '—'} days
                       </span>
                     </td>
                     <td className="py-3 px-3 text-right">

@@ -1728,7 +1728,7 @@ argon2-cffi==23.1.0
         </div>
 
         {/* Right Live Streamed Telemetry Terminal Console */}
-        <div className="lg:col-span-5 border border-[var(--border)] bg-[var(--surface)] flex flex-col min-h-[520px]">
+        <div className="lg:col-span-5 border border-[var(--border)] bg-[var(--surface)] flex flex-col min-h-[320px]">
           {/* Terminal Title Bar */}
           <div className="border-b border-[var(--border)] px-4 py-2.5 bg-[var(--surface-raised)] flex items-center justify-between font-mono text-xs">
             <div className="flex items-center gap-2">
@@ -1757,8 +1757,11 @@ argon2-cffi==23.1.0
             </div>
 
             {streamLogs.length === 0 && !streamActive && (
-              <div className="text-[#666666] italic py-8 text-center">
-                Ready for scan trigger. Select a scanner tab and click probe to begin live discovery.
+              <div className="py-8 text-center text-[#888888]">
+                <div className="italic">Ready for scan trigger.</div>
+                <div className="mt-2 text-[11px] text-[#666666]">
+                  Select a scanner tab, start a probe, and pinned, scored events appear here in real time.
+                </div>
               </div>
             )}
 

@@ -110,7 +110,7 @@ const primaryBtnStyle: React.CSSProperties = {
   padding: '10px 12px',
   borderRadius: 0,
   border: 'none',
-  background: 'var(--accent)',
+  background: 'var(--primary-deep)',
   color: 'var(--on-primary)',
   fontFamily: 'Geist Mono, monospace',
   fontSize: '12px',
@@ -364,24 +364,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
            right-aligned in a two-column layout that stacks on small screens. */}
       <div style={{ flex: '1', display: 'flex', flexDirection: 'column', padding: '28px 32px' }}>
         {/* Header */}
-        <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-          <h1
-            style={{
-              fontFamily: "'Syne', sans-serif",
-              fontWeight: 800,
-              letterSpacing: '-0.02em',
-              marginTop: '8px',
-              marginBottom: '8px',
-              color: 'var(--text-secondary)',
-            }}
-          >
-            {customHeader}
-          </h1>
-          <p style={{ color: 'var(--text-secondary)', margin: 0, fontSize: '12px' }}>
-            Secure cryptographic identity for the NQ-IoT era.
-          </p>
-        </div>
-
         {/* Character + form row */}
         <div style={{ display: 'flex', gap: '32px', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>
           {/* Left: aurora character column — the primary CTA. Clicking it
@@ -406,6 +388,26 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
           {/* Right: form column */}
           <div style={{ flex: '1 1 340px', display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '440px' }}>
+            {/* Page heading sits directly above the form so both share one centre line */}
+            <div style={{ marginBottom: '4px' }}>
+              <h1
+                style={{
+                  fontFamily: "'Syne', sans-serif",
+                  fontSize: '28px',
+                  lineHeight: 1.15,
+                  fontWeight: 800,
+                  letterSpacing: '-0.02em',
+                  margin: '0 0 6px 0',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                {customHeader}
+              </h1>
+              <p style={{ color: 'var(--text-secondary)', margin: 0, fontSize: '12px' }}>
+                Secure cryptographic identity for the NQ-IoT era.
+              </p>
+            </div>
+
             {isSignedIn ? (
               justAuthenticated ? (
                 /* Brief redirect animation if just signed in */
@@ -606,7 +608,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     type="password"
                     value={password}
                     onChange={setPassword}
-                    placeholder={authMode === 'signin' ? '••••••••' : 'At least 6 characters'}
+                    placeholder={authMode === 'signin' ? 'Enter your password' : 'At least 6 characters'}
                     autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'}
                   />
                   {authMode === 'signup' && (
@@ -636,7 +638,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     disabled={busy}
                     style={{
                       ...primaryBtnStyle,
-                      background: authMode === 'signup' ? 'var(--secondary)' : 'var(--accent)',
+                      background: authMode === 'signup' ? 'var(--secondary)' : 'var(--primary-deep)',
                       opacity: busy ? 0.6 : 1,
                       marginTop: '4px',
                     }}
@@ -702,20 +704,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   disabled={busy}
                   style={{
                     ...outlineBtnStyle,
-                    border: '2px solid var(--severity-safe)',
-                    color: 'var(--severity-safe)',
-                    background: 'rgba(16, 185, 129, 0.06)',
+                    border: '2px solid #047857',
+                    color: '#047857',
+                    background: 'rgba(4, 120, 87, 0.06)',
                     fontWeight: 700,
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'rgba(16, 185, 129, 0.16)'
+                    e.currentTarget.style.background = 'rgba(4, 120, 87, 0.14)'
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'rgba(16, 185, 129, 0.06)'
+                    e.currentTarget.style.background = 'rgba(4, 120, 87, 0.06)'
                   }}
                 >
                   <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                    <span style={{ display: 'inline-block', width: '7px', height: '7px', borderRadius: '50%', backgroundColor: 'var(--severity-safe)' }} />
+                    <span style={{ display: 'inline-block', width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#047857' }} />
                     Quick Demo Access (Guest Mode)
                   </span>
                 </button>

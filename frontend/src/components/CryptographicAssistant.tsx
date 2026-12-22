@@ -183,7 +183,7 @@ export const CryptographicAssistant: React.FC<CryptographicAssistantProps> = ({ 
       </div>
 
       {/* Main Chat Interface */}
-      <div className="border border-[var(--border)] bg-[var(--surface)] flex flex-col min-h-[580px] shadow-sm">
+      <div className="border border-[var(--border)] bg-[var(--surface)] flex flex-col h-[calc(100vh-360px)] min-h-[420px] shadow-sm">
         {/* Chat Header */}
         <div className="border-b border-[var(--border)] p-4 bg-white flex items-center justify-between font-mono text-xs">
           <div className="flex items-center gap-2.5">
@@ -217,7 +217,7 @@ export const CryptographicAssistant: React.FC<CryptographicAssistantProps> = ({ 
         </div>
 
         {/* Message Log */}
-        <div className="flex-1 p-6 overflow-y-auto space-y-4 bg-[#faf9f5] max-h-[460px]">
+        <div className="flex-1 min-h-0 p-6 overflow-y-auto space-y-4 bg-[#faf9f5]">
           {messages.map((msg, idx) => (
             <div
               key={idx}

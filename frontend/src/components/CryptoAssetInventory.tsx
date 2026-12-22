@@ -390,7 +390,7 @@ export const CryptoAssetInventory = () => {
                     </div>
                     <div className="flex justify-between py-1">
                       <span className="text-tertiary">Days to Expiration</span>
-                      <span className="text-secondary font-bold">{detailData.asset.days_to_expiry} days</span>
+                      <span className="text-secondary font-bold">{detailData.asset.days_to_expiry ?? '—'} days</span>
                     </div>
                   </>
                 ) : (selectedAsset.source || 'tls') === 'source_code' ? (
