@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Bot, Send, RefreshCw, Zap, Lock } from 'lucide-react';
+import { Bot, Send, RefreshCw, Zap, Lock, Copy, Check } from 'lucide-react';
 import { API_BASE_URL } from '../config';
 import { MarkdownMessage } from './MarkdownMessage';
 
@@ -10,6 +10,9 @@ interface ChatMessage {
   topic?: string;
   mode?: string;
   cached?: boolean;
+  fallback_note?: string;
+  /** True while the assistant is still streaming this message. */
+  pending?: boolean;
   timestamp: string;
 }
 
@@ -25,6 +28,89 @@ interface AssistantStatus {
 
 interface CryptographicAssistantProps {
   mode?: 'LIVE' | 'CACHED' | 'OFFLINE';
+}
+
+/**
+ * Consumes the SSE stream from /api/assistant/chat/stream and forwards frames
+ * to the given handlers. Resolves true when at least one frame was received;
+ * false lets the caller fall back to the single-shot /api/assistant/chat call.
+ */
+async function streamAssistantResponse(
+  prompt: string,
+  mode: string,
+  handlers: {
+    onMeta: (meta: Partial<ChatMessage>) => void;
+    onDelta: (chunk: string) => void;
+  },
+): Promise<boolean> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}/api/assistant/chat/stream`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+      body: JSON.stringify({ prompt, mode }),
+    });
+  } catch {
+    return false;
+  }
+
+  const contentType = res.headers.get('content-type') || '';
+  if (!res.ok || !res.body || !contentType.includes('text/event-stream')) {
+    return false;
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let received = false;
+
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      let sep = buffer.indexOf('\n\n');
+      while (sep !== -1) {
+        const frame = buffer.slice(0, sep);
+        buffer = buffer.slice(sep + 2);
+        sep = buffer.indexOf('\n\n');
+
+        const dataLine = frame.split('\n').find((line) => line.startsWith('data:'));
+        if (!dataLine) continue;
+
+        let evt: Record<string, unknown>;
+        try {
+          evt = JSON.parse(dataLine.slice(5).trim());
+        } catch {
+          continue;
+        }
+
+        if (evt.type === 'meta') {
+          received = true;
+          handlers.onMeta({
+            source: (evt.source as string) || undefined,
+            topic: (evt.topic as string) || undefined,
+            cached: Boolean(evt.cached),
+            fallback_note: (evt.fallback_note as string) || undefined,
+          });
+        } else if (evt.type === 'delta' && typeof evt.text === 'string') {
+          received = true;
+          handlers.onDelta(evt.text);
+        } else if (evt.type === 'error') {
+          throw new Error(String(evt.error || 'stream error'));
+        }
+      }
+    }
+  } finally {
+    try {
+      reader.releaseLock();
+    } catch {
+      // ignore
+    }
+  }
+
+  return received;
 }
 
 const PROMPT_SUGGESTIONS = [
@@ -50,6 +136,7 @@ export const CryptographicAssistant: React.FC<CryptographicAssistantProps> = ({ 
   const [inputPrompt, setInputPrompt] = useState('');
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<AssistantStatus | null>(null);
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll the chat window (not the page) to the latest message
@@ -74,6 +161,30 @@ export const CryptographicAssistant: React.FC<CryptographicAssistantProps> = ({ 
     void fetchStatus();
   }, [fetchStatus]);
 
+  const handleCopyMessage = async (text: string, index: number) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        // Fallback for insecure contexts / older browsers
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        document.body.removeChild(area);
+      }
+      setCopiedIndex(index);
+      window.setTimeout(() => {
+        setCopiedIndex((current) => (current === index ? null : current));
+      }, 1600);
+    } catch (err) {
+      console.error('Copy failed:', err);
+    }
+  };
+
   const handleSendMessage = async (textToSend?: string) => {
     const prompt = (textToSend || inputPrompt).trim();
     if (!prompt || loading) return;
@@ -84,48 +195,74 @@ export const CryptographicAssistant: React.FC<CryptographicAssistantProps> = ({ 
       mode: mode,
       timestamp: new Date().toLocaleTimeString(),
     };
+    const placeholder: ChatMessage = {
+      sender: 'assistant',
+      text: '',
+      mode: mode,
+      pending: true,
+      timestamp: new Date().toLocaleTimeString(),
+    };
 
-    setMessages((prev) => [...prev, userMsg]);
+    setMessages((prev) => [...prev, userMsg, placeholder]);
     setInputPrompt('');
     setLoading(true);
 
+    const patchLastAssistant = (patch: Partial<ChatMessage>) => {
+      setMessages((prev) => {
+        const next = [...prev];
+        const last = next[next.length - 1];
+        if (last && last.sender === 'assistant') {
+          next[next.length - 1] = { ...last, ...patch };
+        }
+        return next;
+      });
+    };
+
+    let accumulated = '';
+
     try {
-      const res = await fetch(`${API_BASE_URL}/api/assistant/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, mode }),
+      const streamed = await streamAssistantResponse(prompt, mode, {
+        onMeta: (meta) => patchLastAssistant({ ...meta, pending: false }),
+        onDelta: (chunk) => {
+          accumulated += chunk;
+          patchLastAssistant({ text: accumulated, pending: false });
+        },
       });
 
-      if (res.ok) {
-        const data = await res.json();
-        const assistantMsg: ChatMessage = {
-          sender: 'assistant',
-          text: data.response || 'No response generated.',
-          source: data.source,
-          topic: data.topic,
-          mode: data.mode || mode,
-          cached: data.cached,
-          timestamp: new Date().toLocaleTimeString(),
-        };
-        setMessages((prev) => [...prev, assistantMsg]);
-      } else {
-        const errorMsg: ChatMessage = {
-          sender: 'assistant',
-          text: 'Error contacting cryptographic advisor engine. Please check backend connection.',
-          mode: mode,
-          timestamp: new Date().toLocaleTimeString(),
-        };
-        setMessages((prev) => [...prev, errorMsg]);
+      if (!streamed) {
+        // Stream endpoint unavailable — fall back to the single-shot endpoint.
+        const res = await fetch(`${API_BASE_URL}/api/assistant/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, mode }),
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          patchLastAssistant({
+            text: data.response || 'No response generated.',
+            source: data.source,
+            topic: data.topic,
+            mode: data.mode || mode,
+            cached: data.cached,
+            fallback_note: data.fallback_note,
+            pending: false,
+          });
+        } else {
+          patchLastAssistant({
+            text: 'Error contacting cryptographic advisor engine. Please check backend connection.',
+            pending: false,
+          });
+        }
       }
     } catch (err) {
       console.error('Assistant error:', err);
-      const errorMsg: ChatMessage = {
-        sender: 'assistant',
-        text: 'Network failure communicating with advisory service: ' + String(err),
-        mode: mode,
-        timestamp: new Date().toLocaleTimeString(),
-      };
-      setMessages((prev) => [...prev, errorMsg]);
+      patchLastAssistant({
+        text: accumulated
+          ? accumulated
+          : 'Network failure communicating with advisory service: ' + String(err),
+        pending: false,
+      });
     } finally {
       setLoading(false);
     }
@@ -245,6 +382,22 @@ export const CryptographicAssistant: React.FC<CryptographicAssistantProps> = ({ 
                 {msg.cached && <span className="text-amber-600 font-bold">⚡ CACHED</span>}
                 <span>•</span>
                 <span>{msg.timestamp}</span>
+                {msg.sender === 'assistant' && msg.text && !msg.pending && (
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyMessage(msg.text, idx)}
+                    title="Copy response to clipboard"
+                    aria-label="Copy response to clipboard"
+                    className={`ml-1 inline-flex items-center gap-1 border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider transition-colors ${
+                      copiedIndex === idx
+                        ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
+                        : 'border-[#e5e5e5] bg-white text-tertiary hover:border-secondary hover:text-secondary'
+                    }`}
+                  >
+                    {copiedIndex === idx ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                    <span>{copiedIndex === idx ? 'Copied' : 'Copy'}</span>
+                  </button>
+                )}
               </div>
 
               <div
@@ -261,14 +414,35 @@ export const CryptographicAssistant: React.FC<CryptographicAssistantProps> = ({ 
                 )}
                 {msg.sender === 'user' ? (
                   <div className="whitespace-pre-wrap font-mono text-sm">{msg.text}</div>
+                ) : msg.text ? (
+                  <>
+                    <MarkdownMessage text={msg.text} />
+                    {msg.pending && (
+                      <span className="ml-1 inline-block h-3 w-1.5 animate-pulse bg-primary align-middle" />
+                    )}
+                  </>
                 ) : (
-                  <MarkdownMessage text={msg.text} />
+                  <div className="flex items-center gap-2 font-mono text-xs text-primary">
+                    <span className="inline-block h-2 w-2 bg-primary animate-ping" />
+                    <span>
+                      Analyzing query with{' '}
+                      {mode === 'OFFLINE' || !status?.gemini_connected
+                        ? 'Sovereign Engine'
+                        : status.primary_model || 'Gemini'}
+                      …
+                    </span>
+                  </div>
+                )}
+                {msg.fallback_note && (
+                  <div className="mt-3 border-t border-[#e5e5e5] pt-1.5 font-mono text-[10px] text-tertiary">
+                    ⚠ {msg.fallback_note}
+                  </div>
                 )}
               </div>
             </div>
           ))}
 
-          {loading && (
+          {loading && messages[messages.length - 1]?.sender !== 'assistant' && (
             <div className="flex items-center gap-2.5 text-xs font-mono text-primary p-3 bg-white border border-[#e5e5e5] max-w-md shadow-flat-sm">
               <span className="inline-block h-2 w-2 bg-primary animate-ping" />
               <span>

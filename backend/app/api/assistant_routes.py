@@ -1,10 +1,16 @@
+import json
 from typing import Optional, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.services.snapshots import save_snapshot, list_snapshots, compare_snapshots
-from app.services.assistant import query_cryptographic_assistant, _get_api_keys
+from app.services.assistant import (
+    query_cryptographic_assistant,
+    stream_cryptographic_assistant,
+    _get_api_keys,
+)
 from app.core.config import settings
 
 router = APIRouter(prefix="", tags=["Assistant & Snapshots"])
@@ -82,3 +88,51 @@ def chat_with_assistant(req: ChatRequest, db: Session = Depends(get_db)):
     if not req.prompt.strip():
         raise HTTPException(status_code=400, detail="Prompt cannot be empty.")
     return query_cryptographic_assistant(req.prompt, mode=req.mode or "LIVE", db=db)
+
+
+@router.post("/assistant/chat/stream")
+def chat_with_assistant_stream(req: ChatRequest):
+    """
+    Server-Sent Events version of /assistant/chat.
+
+    Emits `data: {json}` frames:
+      {"type":"meta","source":..,"model":..,"mode":..}
+      {"type":"delta","text":".."}   (repeated, token by token in LIVE mode)
+      {"type":"done"}
+    """
+    if not req.prompt.strip():
+        raise HTTPException(status_code=400, detail="Prompt cannot be empty.")
+
+    prompt = req.prompt
+    mode = req.mode or "LIVE"
+
+    def event_source():
+        # The generator runs after the request handler returns, so it owns its
+        # own DB session instead of relying on the route dependency's lifetime.
+        session = None
+        try:
+            from app.db.session import SessionLocal
+            session = SessionLocal()
+        except Exception:
+            session = None
+        try:
+            for event in stream_cryptographic_assistant(prompt, mode=mode, db=session):
+                yield f"data: {json.dumps(event)}\n\n"
+        except Exception as exc:  # pragma: no cover - defensive
+            yield f"data: {json.dumps({'type': 'error', 'error': str(exc)})}\n\n"
+        finally:
+            if session is not None:
+                try:
+                    session.close()
+                except Exception:
+                    pass
+
+    return StreamingResponse(
+        event_source(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )

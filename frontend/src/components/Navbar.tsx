@@ -16,8 +16,18 @@ import {
   ChevronLeft,
   ChevronRight,
   LogIn,
+  LogOut,
   KeyRound
 } from 'lucide-react';
+
+/** Two-letter avatar monogram built from the account email (e.g. analyst@… → AN, obaid.ansari@… → OA). */
+const accountInitials = (email?: string | null): string => {
+  if (!email) return '?';
+  const local = email.split('@')[0] || '';
+  const words = local.split(/[._\-+]+/).filter(Boolean);
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  return (local.slice(0, 2) || '?').toUpperCase();
+};
 
 interface NavbarProps {
   currentTab: string;
@@ -49,6 +59,37 @@ export const Navbar = ({
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+
+  // Close the mobile account popover on outside click / tap / Escape.
+  useEffect(() => {
+    if (!userMenuOpen) return;
+    const closeOnOutside = (event: MouseEvent | TouchEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setUserMenuOpen(false);
+    };
+    document.addEventListener('mousedown', closeOnOutside);
+    document.addEventListener('touchstart', closeOnOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('mousedown', closeOnOutside);
+      document.removeEventListener('touchstart', closeOnOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [userMenuOpen]);
+
+  // Never leave the popover open when the layout grows back to desktop.
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 640px)');
+    const onChange = () => { if (mq.matches) setUserMenuOpen(false); };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const navItems = [
     { id: 'landing', label: 'Overview', icon: Shield },
@@ -103,26 +144,81 @@ export const Navbar = ({
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#e5e5e5] bg-[#faf9f5] shadow-sm select-none">
-      {/* Row 1: Top Utility Bar */}
-      <div className="flex h-8 sm:h-9 w-full items-center justify-between border-b border-[#e5e5e5] px-3 sm:px-6 text-[10px] sm:text-[11px] uppercase tracking-wider font-mono text-tertiary overflow-x-auto no-scrollbar">
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+      {/* Row 1: Top Utility Bar — overflow-visible so the mobile account popover is never clipped */}
+      <div className="relative flex h-8 sm:h-9 w-full items-center justify-between gap-2 border-b border-[#e5e5e5] px-3 sm:px-6 text-[10px] sm:text-[11px] uppercase tracking-wider font-mono text-tertiary">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3 shrink-0">
           {isLoggedIn && userEmail ? (
-            <div className="flex items-center gap-2 border border-emerald-600/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-900">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
-              </span>
-              <span className="font-semibold lowercase tracking-normal text-[11px] text-emerald-950">
-                {userEmail}
-              </span>
-              <span className="border border-emerald-600/30 bg-white px-1 py-0.2 text-[9px] font-bold text-emerald-700">
-                ONLINE
-              </span>
-            </div>
+            <>
+              {/* Mobile (< sm): initials logo — tap to reveal the full account chip */}
+              <div className="relative sm:hidden" ref={userMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setUserMenuOpen((open) => !open)}
+                  aria-label={`Signed in as ${userEmail}`}
+                  aria-haspopup="menu"
+                  aria-expanded={userMenuOpen}
+                  className="relative flex h-6 w-6 items-center justify-center border border-emerald-700 bg-emerald-600 font-mono text-[10px] font-bold normal-case tracking-normal text-white active:bg-emerald-700"
+                >
+                  {accountInitials(userEmail)}
+                  <span className="pointer-events-none absolute -bottom-0.5 -right-0.5 h-1.5 w-1.5 rounded-full border border-[#faf9f5] bg-emerald-400" />
+                </button>
+
+                {userMenuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute left-0 top-full z-[60] mt-2 w-64 border border-[#e5e5e5] bg-white p-2 shadow-lg"
+                  >
+                    <div className="flex items-center gap-2 border border-emerald-600/30 bg-emerald-500/10 px-2 py-1 text-emerald-900">
+                      <span className="relative flex h-2 w-2 shrink-0">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
+                      </span>
+                      <span className="truncate font-semibold lowercase tracking-normal text-[11px] text-emerald-950">
+                        {userEmail}
+                      </span>
+                      <span className="ml-auto shrink-0 border border-emerald-600/30 bg-white px-1 py-0.2 text-[9px] font-bold text-emerald-700">
+                        ONLINE
+                      </span>
+                    </div>
+                    <div className="mt-2 border-t border-[#e5e5e5] pt-2 text-[10px] text-tertiary">
+                      <div className="px-1 pb-1 tracking-normal">NTRO SIH26164 · FIPS 203/204/205</div>
+                      {onLogin && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setUserMenuOpen(false);
+                            onLogin();
+                          }}
+                          className="flex w-full items-center gap-1.5 border border-[#e5e5e5] bg-white px-2 py-1.5 text-[10px] font-mono uppercase tracking-wider text-secondary hover:border-error hover:text-error"
+                        >
+                          <LogOut className="h-3.5 w-3.5" />
+                          Sign out
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Desktop (>= sm): full account chip */}
+              <div className="hidden sm:flex items-center gap-2 border border-emerald-600/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-900">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
+                </span>
+                <span className="font-semibold lowercase tracking-normal text-[11px] text-emerald-950">
+                  {userEmail}
+                </span>
+                <span className="border border-emerald-600/30 bg-white px-1 py-0.2 text-[9px] font-bold text-emerald-700">
+                  ONLINE
+                </span>
+              </div>
+            </>
           ) : (
             <span className="flex items-center gap-1.5 text-secondary font-semibold">
               <span className="inline-block h-1.5 w-1.5 bg-primary animate-pulse" />
-              NTRO SIH26164
+              <span className="hidden sm:inline">NTRO SIH26164</span>
             </span>
           )}
           <span className="hidden sm:inline text-tertiary">/</span>
@@ -171,7 +267,7 @@ export const Navbar = ({
             <button
               onClick={onStartTour}
               title="Launch Guided Tour Onboarding"
-              className="inline-flex items-center whitespace-nowrap px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-mono border border-primary bg-primary text-white font-bold hover:bg-primary-deep transition-colors"
+              className="hidden sm:inline-flex items-center whitespace-nowrap px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-mono border border-primary bg-primary text-white font-bold hover:bg-primary-deep transition-colors"
             >
               ★ TOUR
             </button>
@@ -207,12 +303,12 @@ export const Navbar = ({
             </button>
           )}
 
-          {/* Auth action: login/logout */}
+          {/* Auth action: login/logout (on mobile the sign-out lives in the avatar menu) */}
           {onLogin && (
             <button
               onClick={onLogin}
               title={isLoggedIn ? 'Sign out' : 'Sign in / open login'}
-              className={`inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 text-[10px] sm:text-xs font-mono border whitespace-nowrap shrink-0 transition-all duration-150 ${
+              className={`${isLoggedIn ? 'hidden sm:inline-flex' : 'inline-flex'} items-center gap-1.5 px-2 sm:px-3 py-1.5 text-[10px] sm:text-xs font-mono border whitespace-nowrap shrink-0 transition-all duration-150 ${
                 isLoggedIn
                   ? 'border-[#e5e5e5] bg-white text-secondary hover:border-error hover:text-error'
                   : 'border-primary bg-primary text-white font-bold hover:bg-primary-deep'

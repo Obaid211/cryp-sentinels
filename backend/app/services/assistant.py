@@ -163,6 +163,29 @@ def _get_inventory_context(db: Optional[Session]) -> str:
     except Exception:
         return ""
 
+def _candidate_models() -> List[str]:
+    """Gemini model candidates from GEMINI_MODEL / GEMINI_MODEL_FALLBACK config."""
+    models: List[str] = []
+    for m in (settings.GEMINI_MODEL, settings.GEMINI_MODEL_FALLBACK):
+        name = (m or "").strip()
+        if name and name not in models:
+            models.append(name)
+    return models or ["gemini-3.6-flash", "gemini-3.5-flash"]
+
+
+def _build_system_instruction(db: Optional[Session]) -> str:
+    """System prompt for the advisor, grounded in the live inventory posture."""
+    inv_context = _get_inventory_context(db)
+    return (
+        "You are the ECDAT Cryptographic Advisor, an elite enterprise authority on post-quantum cryptography, "
+        "NIST FIPS 203 (ML-KEM-768 / Kyber), FIPS 204 (ML-DSA-65 / Dilithium), FIPS 205 (SLH-DSA / SPHINCS+) standards, "
+        "Mosca's Urgency theorem (X+Y>Z), MWQRS scoring, and hybrid classical+PQC TLS deployment. "
+        "Always mention standard names and their historical derivation (e.g. ML-KEM and Kyber). "
+        "Provide direct, concise, mathematically rigorous, and practical enterprise guidance. "
+        f"{inv_context}"
+    )
+
+
 def query_cryptographic_assistant(
     prompt: str, 
     mode: str = "LIVE",
@@ -239,25 +262,8 @@ def query_cryptographic_assistant(
 
     # 3. LIVE MODE: Use Google Gemini AI Keypool with Rotation
     api_keys = _get_api_keys()
-    # Model candidates come from configuration (GEMINI_MODEL / GEMINI_MODEL_FALLBACK)
-    # so the deployed environment decides which models are attempted.
-    candidate_models: List[str] = []
-    for m in (settings.GEMINI_MODEL, settings.GEMINI_MODEL_FALLBACK):
-        name = (m or "").strip()
-        if name and name not in candidate_models:
-            candidate_models.append(name)
-    if not candidate_models:
-        candidate_models = ["gemini-3.6-flash", "gemini-3.5-flash"]
-    inv_context = _get_inventory_context(db)
-
-    system_instruction = (
-        "You are the ECDAT Cryptographic Advisor, an elite enterprise authority on post-quantum cryptography, "
-        "NIST FIPS 203 (ML-KEM-768 / Kyber), FIPS 204 (ML-DSA-65 / Dilithium), FIPS 205 (SLH-DSA / SPHINCS+) standards, "
-        "Mosca's Urgency theorem (X+Y>Z), MWQRS scoring, and hybrid classical+PQC TLS deployment. "
-        "Always mention standard names and their historical derivation (e.g. ML-KEM and Kyber). "
-        "Provide direct, concise, mathematically rigorous, and practical enterprise guidance. "
-        f"{inv_context}"
-    )
+    candidate_models = _candidate_models()
+    system_instruction = _build_system_instruction(db)
 
     last_error = None
     try:
@@ -335,3 +341,86 @@ def query_cryptographic_assistant(
     }
     _RESPONSE_CACHE[cache_key] = result
     return result
+
+
+def stream_cryptographic_assistant(
+    prompt: str,
+    mode: str = "LIVE",
+    db: Optional[Session] = None,
+):
+    """
+    Streaming twin of query_cryptographic_assistant, consumed by the SSE route.
+
+    Yields dicts of the shape:
+      {"type": "meta",  "source": ..., "model": ..., "mode": ...}
+      {"type": "delta", "text": "..."}
+      {"type": "done"}
+
+    LIVE mode streams Gemini tokens as they arrive. CACHED, OFFLINE, missing
+    SDK/keys, or any Gemini failure before the first token fall back to the
+    single-shot answer from query_cryptographic_assistant().
+    """
+    api_keys = _get_api_keys() if mode != "OFFLINE" else []
+
+    if mode == "LIVE" and api_keys:
+        candidate_models = _candidate_models()
+        system_instruction = _build_system_instruction(db)
+        try:
+            genai = importlib.import_module("google.genai")
+            for api_key in api_keys:
+                client = genai.Client(api_key=api_key)
+                for model_name in candidate_models:
+                    started = False
+                    collected: List[str] = []
+                    try:
+                        stream = client.models.generate_content_stream(
+                            model=model_name,
+                            contents=prompt,
+                            config={"system_instruction": system_instruction},
+                        )
+                        for chunk in stream:
+                            text = getattr(chunk, "text", None)
+                            if text:
+                                if not started:
+                                    started = True
+                                    yield {
+                                        "type": "meta",
+                                        "source": f"gemini-ai ({model_name})",
+                                        "model": model_name,
+                                        "mode": mode,
+                                    }
+                                collected.append(text)
+                                yield {"type": "delta", "text": text}
+                        if started:
+                            cache_key = f"{mode}:{prompt.strip().lower()}"
+                            _RESPONSE_CACHE[cache_key] = {
+                                "source": f"gemini-ai ({model_name})",
+                                "model": model_name,
+                                "mode": mode,
+                                "response": "".join(collected).strip(),
+                                "timestamp": datetime.now(timezone.utc).isoformat(),
+                            }
+                            yield {"type": "done"}
+                            return
+                    except Exception:
+                        if started:
+                            # Tokens already delivered — close the stream cleanly.
+                            yield {"type": "done"}
+                            return
+                        continue
+        except Exception:
+            pass
+
+    # Fallback: single-shot answer (CACHED / OFFLINE / sovereign engine).
+    result = query_cryptographic_assistant(prompt, mode=mode, db=db)
+    yield {
+        "type": "meta",
+        "source": result.get("source", "sovereign-expert-engine"),
+        "model": result.get("model"),
+        "mode": result.get("mode", mode),
+        "topic": result.get("topic"),
+        "fallback_note": result.get("fallback_note"),
+        "cached": result.get("cached", False),
+    }
+    yield {"type": "delta", "text": result.get("response", "")}
+    yield {"type": "done"}
