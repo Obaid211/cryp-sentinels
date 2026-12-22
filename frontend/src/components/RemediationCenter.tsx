@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { TierBadge } from './TierBadge';
 
 interface RemediationItem {
   priority_rank: number;
@@ -112,7 +113,7 @@ export const RemediationCenter = () => {
           <span>·</span>
           <span>EXPLAINABLE MIGRATION QUEUE</span>
         </div>
-        <h1 className="mt-1 font-display text-3xl font-extrabold uppercase text-secondary">
+        <h1 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold uppercase text-secondary">
           Prioritized Cryptographic Remediation
         </h1>
       </div>
@@ -139,7 +140,7 @@ export const RemediationCenter = () => {
 
       {/* Sequenced Remediation Queue */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between border-b border-[#e5e5e5] pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5e5e5] pb-3">
           <h2 className="font-display text-xl font-bold uppercase text-secondary">
             Sequenced Remediation Queue
           </h2>
@@ -159,24 +160,22 @@ export const RemediationCenter = () => {
                 onClick={() => setExpandedId(isExpanded ? null : item.asset_id)}
                 className="flex flex-col md:flex-row md:items-center justify-between p-5 cursor-pointer hover:bg-[#faf9f5] gap-4"
               >
-                <div className="flex items-center gap-4">
+                <div className="flex min-w-0 items-center gap-4">
                   <div className="flex h-8 w-8 items-center justify-center bg-secondary text-white font-mono text-xs font-bold">
                     #{item.priority_rank}
                   </div>
-                  <div>
-                    <div className="font-mono text-sm font-bold text-secondary">
+                  <div className="min-w-0">
+                    <div className="truncate font-mono text-sm font-bold text-secondary">
                       {item.target} <span className="text-tertiary font-normal">({item.service})</span>
                     </div>
-                    <div className="mt-1 font-mono text-[11px] text-tertiary">
+                    <div className="mt-1 truncate font-mono text-[11px] text-tertiary">
                       {item.algorithm} {item.key_size}b · {item.tls_version} · Expiry in {item.days_to_expiry}d
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <span className="font-mono text-xs border border-[#e5e5e5] bg-white px-2 py-1 font-bold text-secondary">
-                    {item.criticality}
-                  </span>
+                  <TierBadge tier={item.criticality} />
                   <span className={`font-mono text-xs border px-2 py-1 font-bold ${
                     item.mwqrs >= 80 ? 'border-severity-critical bg-white text-severity-critical' :
                     item.mwqrs >= 50 ? 'border-severity-medium bg-white text-severity-medium' :

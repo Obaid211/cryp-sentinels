@@ -35,6 +35,19 @@ const TabFallback = () => (
   </div>
 );
 
+// URL/nav aliases → render branch (no branch accepts both short and long names otherwise).
+const TAB_ALIASES: Record<string, string[]> = {
+  graph: ['graph', 'dependency-graph'],
+  diff: ['diff', 'history-diff'],
+  cbom: ['cbom', 'cbom-studio'],
+};
+const isTab = (current: string, key: keyof typeof TAB_ALIASES) =>
+  TAB_ALIASES[key].includes(current);
+
+const isDemo = () => {
+  try { return sessionStorage.getItem('ecdat_demo') === '1' } catch { return false }
+};
+
 const VALID_TABS = new Set([
   'landing',
   'login',
@@ -118,8 +131,8 @@ export function App() {
       try {
         const session = await getSession();
         if (!cancelled) {
-          setIsLoggedIn(Boolean(session?.user));
-          setCurrentUserEmail(session?.user?.email ?? null);
+          setIsLoggedIn(Boolean(session?.user) || isDemo());
+          setCurrentUserEmail(session?.user?.email ?? (isDemo() ? 'analyst@ecdat.internal' : null));
         }
       } catch (err) {
         console.error('[App] session bootstrap failed:', err);
@@ -263,6 +276,7 @@ export function App() {
     if (isLoggedIn) {
       const result = await signOut();
       if (result.success) {
+        try { sessionStorage.removeItem('ecdat_demo') } catch { /* ignore */ }
         setIsLoggedIn(false);
         setCurrentUserEmail(null);
         showToast('✓ Signed out. Session cleared.', 'info');
@@ -361,7 +375,7 @@ export function App() {
       )}
 
       <ErrorBoundary>
-        <main className="flex-1">
+        <main className="flex-1 min-w-0 overflow-x-hidden">
           {/* Auth-aware routing: the login page is accessible to everyone;
                the dashboard is gated so guests are redirected there. */}
           {currentTab === 'landing' ? (
@@ -433,46 +447,50 @@ export function App() {
             <RemediationCenter />
           ) : currentTab === 'threat-timeline' ? (
             <ThreatTimeline />
-          ) : currentTab === 'dependency-graph' ? (
+          ) : isTab(currentTab, 'graph') ? (
             <Suspense fallback={<TabFallback />}>
-              <div className="mx-auto max-w-7xl p-8">
+              <div className="mx-auto max-w-7xl p-6 lg:p-10">
                 <DependencyGraph />
               </div>
             </Suspense>
           ) : currentTab === 'pqc-simulator' ? (
             <Suspense fallback={<TabFallback />}>
-              <div className="mx-auto max-w-7xl p-8">
+              <div className="mx-auto max-w-7xl p-6 lg:p-10">
                 <PqcSimulator />
               </div>
             </Suspense>
           ) : currentTab === 'scanners' ? (
             <Suspense fallback={<TabFallback />}>
-              <div className="mx-auto max-w-7xl p-8">
+              <div className="mx-auto max-w-7xl p-6 lg:p-10">
                 <ScannerSuite mode={mode} />
               </div>
             </Suspense>
-          ) : currentTab === 'history-diff' ? (
+          ) : isTab(currentTab, 'diff') ? (
             <Suspense fallback={<TabFallback />}>
-              <div className="mx-auto max-w-7xl p-8">
+              <div className="mx-auto max-w-7xl p-6 lg:p-10">
                 <ScanHistoryDiff />
               </div>
             </Suspense>
           ) : currentTab === 'assistant' ? (
             <Suspense fallback={<TabFallback />}>
-              <div className="mx-auto max-w-7xl p-8">
+              <div className="mx-auto max-w-7xl p-6 lg:p-10">
                 <CryptographicAssistant mode={mode} />
               </div>
             </Suspense>
           ) : currentTab === 'compliance' ? (
             <Suspense fallback={<TabFallback />}>
-              <ComplianceReadiness />
+              <div className="mx-auto max-w-7xl p-6 lg:p-10">
+                <ComplianceReadiness />
+              </div>
             </Suspense>
-          ) : currentTab === 'cbom-studio' ? (
+          ) : isTab(currentTab, 'cbom') ? (
             <Suspense fallback={<TabFallback />}>
-              <CbomStudio />
+              <div className="mx-auto max-w-7xl p-6 lg:p-10">
+                <CbomStudio />
+              </div>
             </Suspense>
           ) : (
-            <div className="mx-auto max-w-7xl p-8">
+            <div className="mx-auto max-w-7xl p-6 lg:p-10">
               <div className="border border-secondary bg-white p-8 shadow-flat">
                 <div className="flex items-center justify-between border-b border-[#e5e5e5] pb-4">
                   <div>

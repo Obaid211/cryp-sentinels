@@ -59,16 +59,16 @@ export const ComplianceReadiness = () => {
   const { stats, implemented_controls, roadmap_controls } = data;
 
   return (
-    <div className="mx-auto max-w-7xl p-6 lg:p-10 space-y-8">
+    <div className="space-y-8">
       {/* Header */}
       <div className="border-b border-[#e5e5e5] pb-6">
-        <div className="flex items-center gap-2 font-mono text-xs text-tertiary uppercase">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-tertiary uppercase">
           <span className="inline-block h-2 w-2 bg-primary" />
           <span>STANDARDS & READINESS FRAMEWORK</span>
           <span>·</span>
           <span>NIST FIPS 203/204/205 POSTURE</span>
         </div>
-        <h1 className="mt-1 font-display text-3xl font-extrabold uppercase text-secondary">
+        <h1 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold uppercase text-secondary">
           Compliance & Cryptographic Readiness
         </h1>
       </div>

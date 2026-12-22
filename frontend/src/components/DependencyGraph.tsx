@@ -267,7 +267,7 @@ export const DependencyGraph: React.FC = () => {
         {/* Graph Canvas */}
         <div className="lg:col-span-8 border border-[var(--border)] bg-[var(--surface)] flex flex-col relative overflow-hidden min-h-[580px]">
           {/* Top Canvas Status */}
-          <div className="border-b border-[var(--border)] px-4 py-2.5 bg-[var(--surface-raised)] flex items-center justify-between font-mono text-xs text-[var(--text-muted)]">
+          <div className="border-b border-[var(--border)] px-4 py-2.5 bg-[var(--surface-raised)] flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[var(--text-muted)]">
             <div className="flex items-center gap-4">
               <span>DAG Status: <strong className="text-[var(--text-primary)] font-bold">{graphData?.is_dag ? 'Directed Acyclic (Safe)' : 'Cyclic Detected'}</strong></span>
               <span>•</span>
@@ -297,8 +297,8 @@ export const DependencyGraph: React.FC = () => {
               </div>
             ) : (
               <svg
-                width="840"
-                height="540"
+                width="100%"
+                height={Math.round(540 / 840 * 100) + '%'}
                 viewBox="0 0 840 540"
                 style={{ transform: `scale(${zoomLevel})`, transformOrigin: 'center center', transition: 'transform 0.2s ease-out' }}
                 className="select-none"

@@ -651,18 +651,18 @@ argon2-cffi==23.1.0
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="border border-[var(--border)] bg-[var(--surface)] p-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="border border-[#e5e5e5] bg-white p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
             <span className="font-mono text-xs uppercase tracking-widest text-[var(--accent)] font-semibold">
               Capability 01 & 07 / 09
             </span>
             <span className="h-3 w-px bg-[var(--border)]" />
-            <span className="font-mono text-xs text-[var(--text-muted)]">
+            <span className="font-mono text-xs text-tertiary">
               Multi-Vector Cryptographic Discovery & AST Analysis
             </span>
           </div>
-          <h1 className="font-display text-2xl font-bold uppercase tracking-tight text-[var(--text-primary)] mt-1">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight text-secondary mt-1">
             Cryptographic Scanner Suite
           </h1>
           <p className="text-sm text-[var(--text-secondary)] mt-1 max-w-3xl">
@@ -671,7 +671,7 @@ argon2-cffi==23.1.0
         </div>
 
         {/* Scanner Tabs */}
-        <div className="inline-flex border border-[var(--border)] bg-[var(--surface-raised)]">
+        <div className="inline-flex flex-wrap border border-[var(--border)] bg-[var(--surface-raised)]">
           {(
             [
               { id: 'TLS', label: '1. Live TLS' },

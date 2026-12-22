@@ -7,6 +7,8 @@
   * {
     border-radius: 0px !important;
   }
+  /* in-page jumps land below the sticky navbar */
+  html { scroll-padding-top: 9rem; }
 }
 
 /* --------------------------------------------------------------------------

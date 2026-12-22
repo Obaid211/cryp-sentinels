@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Search, X, ShieldAlert, Cpu, Code, Package, Globe, Box, HardDrive, Cloud } from 'lucide-react';
 import { API_BASE_URL } from '../config';
+import { TierBadge } from './TierBadge';
 
 // Phase 1: Extended asset record with new discovery fields
 interface AssetRecord {
@@ -147,7 +148,7 @@ export const CryptoAssetInventory = () => {
           <span>·</span>
           <span>X.509 &amp; MULTI-SOURCE POSTURE TELEMETRY</span>
         </div>
-        <h1 className="mt-1 font-display text-3xl font-extrabold uppercase text-secondary">
+        <h1 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold uppercase text-secondary">
           Crypto Asset Inventory &amp; Inspection
         </h1>
         {/* Phase 1 source stats */}
@@ -269,9 +270,7 @@ export const CryptoAssetInventory = () => {
                     </td>
                     <td className="py-3 px-3 text-secondary">{asset.service_name}</td>
                     <td className="py-3 px-3">
-                      <span className="border border-[#e5e5e5] bg-white px-2 py-0.5 font-bold text-secondary">
-                        {asset.criticality}
-                      </span>
+                      <TierBadge tier={asset.criticality} />
                     </td>
                     <td className="py-3 px-3">
                       <span className={`border px-2 py-0.5 font-semibold text-[10px] uppercase ${bizCritColor}`}>

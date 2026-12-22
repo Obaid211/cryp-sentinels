@@ -219,7 +219,7 @@ export const Navbar = ({
               }`}
             >
               <LogIn className="h-3.5 w-3.5" />
-              <span className="hidden xs:inline">{isLoggedIn ? 'Sign out' : 'Log in'}</span>
+              <span className="hidden sm:inline">{isLoggedIn ? 'Sign out' : 'Log in'}</span>
             </button>
           )}
         </div>

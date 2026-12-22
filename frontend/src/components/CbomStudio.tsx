@@ -42,22 +42,22 @@ export const CbomStudio = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl p-6 lg:p-10 space-y-8">
+    <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between border-b border-[#e5e5e5] pb-6 gap-4">
-        <div>
-          <div className="flex items-center gap-2 font-mono text-xs text-tertiary uppercase">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-tertiary uppercase">
             <span className="inline-block h-2 w-2 bg-primary" />
             <span>CYCLONEDX SPECIFICATION 1.6</span>
             <span>·</span>
             <span>STANDARDIZED CBOM EXPORT</span>
           </div>
-          <h1 className="mt-1 font-display text-3xl font-extrabold uppercase text-secondary">
+          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold uppercase text-secondary">
             Cryptographic Bill of Materials (CBOM) Studio
           </h1>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={handleCopy}
             disabled={!cbomData}
@@ -85,7 +85,7 @@ export const CbomStudio = () => {
             <FileCode className="h-4 w-4 text-primary" />
             <span className="font-bold text-secondary">cyclonedx-cbom-1.6.json</span>
           </div>
-          <span>READ-ONLY SYNTAX VIEWER</span>
+          <span className="hidden sm:inline">READ-ONLY SYNTAX VIEWER</span>
         </div>
 
         {loading ? (
@@ -94,7 +94,7 @@ export const CbomStudio = () => {
           </div>
         ) : (
           <div className="p-4 bg-[#111111] text-[#f4f4f0] font-mono text-xs overflow-x-auto max-h-[650px] leading-relaxed">
-            <pre>
+            <pre className="w-max min-w-full">
               <code>{cbomData}</code>
             </pre>
           </div>

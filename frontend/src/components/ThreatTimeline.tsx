@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { AlertTriangle, CheckCircle, Info } from 'lucide-react';
 import { API_BASE_URL } from '../config';
+import { TierBadge } from './TierBadge';
 
 interface UrgencyVerdict {
   combined_requirement_years: number;
@@ -102,7 +103,7 @@ export const ThreatTimeline = () => {
           <span>·</span>
           <span>HARVEST-NOW-DECRYPT-LATER MODEL</span>
         </div>
-        <h1 className="mt-1 font-display text-3xl font-extrabold uppercase text-secondary">
+        <h1 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold uppercase text-secondary">
           Mosca Migration Urgency Evaluation
         </h1>
       </div>
@@ -287,9 +288,7 @@ export const ThreatTimeline = () => {
                       </td>
                       <td className="py-3 px-3 text-secondary">{r.service}</td>
                       <td className="py-3 px-3">
-                        <span className="border border-[#e5e5e5] bg-white px-2 py-0.5 font-bold text-secondary">
-                          {r.criticality}
-                        </span>
+                        <TierBadge tier={r.criticality} />
                       </td>
                       <td className="py-3 px-3 text-tertiary font-semibold">{r.data_lifetime || '1-3y'}</td>
                       <td className="py-3 px-3 text-tertiary">{r.shelf_life_years}y</td>

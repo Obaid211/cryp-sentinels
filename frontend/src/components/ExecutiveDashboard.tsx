@@ -6,6 +6,7 @@ import {
   Server,
   Search
 } from 'lucide-react';
+import { TierBadge } from './TierBadge';
 import { 
   PieChart, 
   Pie, 
@@ -194,7 +195,7 @@ export const ExecutiveDashboard = ({
             <span>·</span>
             <span>SIH26164 OPERATIONAL POSTURE</span>
           </div>
-          <h1 className="mt-1 font-display text-3xl font-extrabold uppercase text-secondary">
+          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold uppercase text-secondary">
             Quantum Risk & Cryptographic Inventory
           </h1>
         </div>
@@ -609,9 +610,7 @@ export const ExecutiveDashboard = ({
                       )}
                     </td>
                     <td className="py-3 px-3">
-                      <span className="border border-[#e5e5e5] bg-white px-2 py-0.5 font-bold text-secondary">
-                        {asset.criticality}
-                      </span>
+                      <TierBadge tier={asset.criticality} />
                     </td>
                     <td className="py-3 px-3 text-tertiary">
                       {asset.cert_key_type} {asset.cert_key_size_bits ? `${asset.cert_key_size_bits}b` : ''}

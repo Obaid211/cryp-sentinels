@@ -226,6 +226,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   }, [sessionUser, justAuthenticated, redirected, fireAuthSuccess])
 
   const handleQuickDemoAccess = () => {
+    try { sessionStorage.setItem('ecdat_demo', '1') } catch { /* ignore */ }
     setError(null)
     setSuccess('✓ Demo authorization granted. Entering cryptographic console…')
     setJustAuthenticated(true)
