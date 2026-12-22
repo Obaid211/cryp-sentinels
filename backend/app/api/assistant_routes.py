@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.services.snapshots import save_snapshot, list_snapshots, compare_snapshots
 from app.services.assistant import query_cryptographic_assistant, _get_api_keys
+from app.core.config import settings
 
 router = APIRouter(prefix="", tags=["Assistant & Snapshots"])
 
@@ -40,16 +41,30 @@ def get_diff(
         raise HTTPException(status_code=404, detail=res["error"])
     return res
 
+def _gemini_sdk_available() -> bool:
+    """True when the Google Gen AI SDK is importable in this environment."""
+    try:
+        import importlib
+        importlib.import_module("google.genai")
+        return True
+    except Exception:
+        return False
+
+
 @router.get("/assistant/status")
 def get_assistant_status(mode: str = Query("LIVE", pattern="^(LIVE|CACHED|OFFLINE)$")):
     """Returns live operational telemetry of the AI Advisor engine."""
     keys = _get_api_keys()
     has_keys = len(keys) > 0
+    sdk_ready = _gemini_sdk_available()
+    gemini_connected = bool(has_keys and sdk_ready and mode != "OFFLINE")
+    configured_model = (settings.GEMINI_MODEL or "gemini-3.6-flash").strip()
     return {
         "status": "online",
         "mode": mode,
-        "primary_model": "gemini-3.6-flash" if (has_keys and mode != "OFFLINE") else "sovereign-expert-engine",
-        "gemini_connected": has_keys and mode != "OFFLINE",
+        "primary_model": configured_model if gemini_connected else "sovereign-expert-engine",
+        "gemini_connected": gemini_connected,
+        "gemini_sdk_installed": sdk_ready,
         "keypool_size": len(keys) if mode != "OFFLINE" else 0,
         "sovereign_fallback_active": True,
         "capabilities": [

@@ -17,6 +17,7 @@ interface AssistantStatus {
   mode: string;
   primary_model: string;
   gemini_connected: boolean;
+  gemini_sdk_installed?: boolean;
   keypool_size: number;
   sovereign_fallback_active: boolean;
 }
@@ -39,7 +40,7 @@ export const CryptographicAssistant: React.FC<CryptographicAssistantProps> = ({ 
     {
       sender: 'assistant',
       text: "Welcome to the ECDAT Cryptographic Advisor. I am calibrated on NIST PQC standards (FIPS 203/204/205), the MWQRS quantitative scoring model, and enterprise post-quantum transition roadmaps. How may I advise your cryptographic migration?",
-      source: mode === 'OFFLINE' ? 'sovereign-expert-engine' : 'gemini-ai (gemini-3.6-flash)',
+      source: mode === 'OFFLINE' ? 'sovereign-expert-engine' : 'ecdat-advisor',
       topic: 'System Welcome',
       mode: mode,
       timestamp: new Date().toLocaleTimeString(),
@@ -158,7 +159,9 @@ export const CryptographicAssistant: React.FC<CryptographicAssistantProps> = ({ 
               <>
                 <span className="inline-block h-2 w-2 bg-emerald-500 animate-pulse" />
                 <span className="font-bold text-secondary">
-                  {status?.gemini_connected ? 'GEMINI 3.6 FLASH (ONLINE)' : 'SOVEREIGN ENGINE (STANDBY)'}
+                  {status?.gemini_connected
+                    ? `${(status.primary_model || 'gemini').toUpperCase()} (ONLINE)`
+                    : 'SOVEREIGN ENGINE (STANDBY)'}
                 </span>
                 <span className="text-tertiary">| Keypool: {status?.keypool_size || 1}</span>
               </>
@@ -193,7 +196,9 @@ export const CryptographicAssistant: React.FC<CryptographicAssistantProps> = ({ 
                 ? 'Sovereign Cryptographic Advisor (Air-Gapped)' 
                 : mode === 'CACHED'
                 ? 'High-Speed Cached Cryptographic Advisor'
-                : 'ECDAT Post-Quantum Advisor (Gemini 3.6 Flash Active)'}
+                : status?.gemini_connected
+                ? `ECDAT Post-Quantum Advisor (${status.primary_model || 'Gemini'} Active)`
+                : 'ECDAT Post-Quantum Advisor (Sovereign Engine Active)'}
             </span>
           </div>
           <div className="flex items-center gap-3">

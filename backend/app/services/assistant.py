@@ -239,7 +239,15 @@ def query_cryptographic_assistant(
 
     # 3. LIVE MODE: Use Google Gemini AI Keypool with Rotation
     api_keys = _get_api_keys()
-    candidate_models = ["gemini-3.6-flash", "gemini-3.5-flash"]
+    # Model candidates come from configuration (GEMINI_MODEL / GEMINI_MODEL_FALLBACK)
+    # so the deployed environment decides which models are attempted.
+    candidate_models: List[str] = []
+    for m in (settings.GEMINI_MODEL, settings.GEMINI_MODEL_FALLBACK):
+        name = (m or "").strip()
+        if name and name not in candidate_models:
+            candidate_models.append(name)
+    if not candidate_models:
+        candidate_models = ["gemini-3.6-flash", "gemini-3.5-flash"]
     inv_context = _get_inventory_context(db)
 
     system_instruction = (
@@ -303,6 +311,7 @@ def query_cryptographic_assistant(
                 "mode": mode,
                 "topic": "Current Cryptographic Posture",
                 "response": f"ECDAT Sovereign Posture Assessment:{inv_ctx}\nRecommendation: Initiate Wave 1 migration targeting critical assets using hybrid ML-KEM-768.",
+                "fallback_note": f"Live Gemini API unavailable ({last_error[:60] if last_error else 'Key quota'}), served by Sovereign Engine.",
                 "timestamp": datetime.now(timezone.utc).isoformat()
             }
             _RESPONSE_CACHE[cache_key] = result
@@ -313,6 +322,7 @@ def query_cryptographic_assistant(
         "source": "sovereign-expert-engine",
         "mode": mode,
         "topic": "ECDAT Post-Quantum Advisory Overview",
+        "fallback_note": f"Live Gemini API unavailable ({last_error[:60] if last_error else 'Key quota'}), served by Sovereign Engine.",
         "response": (
             "I am the ECDAT Cryptographic Advisory Engine. You can ask me about:\n\n"
             "• NIST FIPS 203 (ML-KEM-768), FIPS 204 (ML-DSA-65), or FIPS 205 (SLH-DSA)\n"
