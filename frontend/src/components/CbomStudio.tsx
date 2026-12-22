@@ -52,7 +52,7 @@ export const CbomStudio = () => {
             <span>·</span>
             <span>STANDARDIZED CBOM EXPORT</span>
           </div>
-          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold uppercase text-secondary">
+          <h1 className="mt-1 font-display text-[19px] leading-tight sm:text-3xl sm:leading-none font-extrabold uppercase text-secondary break-words">
             Cryptographic Bill of Materials (CBOM) Studio
           </h1>
         </div>

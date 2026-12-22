@@ -103,7 +103,7 @@ export const ThreatTimeline = () => {
           <span>·</span>
           <span>HARVEST-NOW-DECRYPT-LATER MODEL</span>
         </div>
-        <h1 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold uppercase text-secondary">
+        <h1 className="mt-1 font-display text-[19px] leading-tight sm:text-3xl sm:leading-none font-extrabold uppercase text-secondary break-words">
           Mosca Migration Urgency Evaluation
         </h1>
       </div>

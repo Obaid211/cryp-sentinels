@@ -166,7 +166,7 @@ export const Navbar = ({
                 {userMenuOpen && (
                   <div
                     role="menu"
-                    className="absolute left-0 top-full z-[60] mt-2 w-64 border border-[#e5e5e5] bg-white p-2 shadow-lg"
+                    className="absolute left-0 top-full z-[60] mt-2 w-60 max-w-[calc(100vw-1.5rem)] border border-[#e5e5e5] bg-white p-2 shadow-lg"
                   >
                     <div className="flex items-center gap-2 border border-emerald-600/30 bg-emerald-500/10 px-2 py-1 text-emerald-900">
                       <span className="relative flex h-2 w-2 shrink-0">

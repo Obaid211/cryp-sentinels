@@ -148,7 +148,7 @@ export const CryptoAssetInventory = () => {
           <span>·</span>
           <span>X.509 &amp; MULTI-SOURCE POSTURE TELEMETRY</span>
         </div>
-        <h1 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold uppercase text-secondary">
+        <h1 className="mt-1 font-display text-[19px] leading-tight sm:text-3xl sm:leading-none font-extrabold uppercase text-secondary break-words">
           Crypto Asset Inventory &amp; Inspection
         </h1>
         {/* Phase 1 source stats */}
