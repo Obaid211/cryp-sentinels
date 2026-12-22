@@ -30,13 +30,13 @@ interface ThreatRanking {
 }
 
 const SOURCE_BADGE_STYLE: Record<string, { label: string; className: string }> = {
-  source_code: { label: 'Source Code', className: 'text-violet-700 bg-violet-50 border-violet-200' },
-  dependency: { label: 'Dependency', className: 'text-amber-700 bg-amber-50 border-amber-200' },
-  container: { label: 'Container', className: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
-  binary: { label: 'Binary', className: 'text-gray-700 bg-gray-50 border-gray-200' },
-  hsm: { label: 'Hardware HSM', className: 'text-purple-700 bg-purple-50 border-purple-200' },
-  cloud_kms: { label: 'Cloud KMS', className: 'text-sky-700 bg-sky-50 border-sky-200' },
-  tls: { label: 'TLS/Network', className: 'text-blue-700 bg-blue-50 border-blue-200' },
+  source_code: { label: 'Source Code', className: 'text-secondary bg-white border-secondary' },
+  dependency: { label: 'Dependency', className: 'text-secondary bg-white border-secondary' },
+  container: { label: 'Container', className: 'text-secondary bg-white border-secondary' },
+  binary: { label: 'Binary', className: 'text-tertiary bg-white border-[#e5e5e5]' },
+  hsm: { label: 'Hardware HSM', className: 'text-secondary bg-white border-secondary' },
+  cloud_kms: { label: 'Cloud KMS', className: 'text-secondary bg-white border-secondary' },
+  tls: { label: 'TLS/Network', className: 'text-primary bg-white border-primary' },
 };
 
 export const ThreatTimeline = () => {

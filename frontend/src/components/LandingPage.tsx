@@ -22,7 +22,7 @@ export const LandingPage = ({ onExplore }: LandingPageProps) => {
             Post-Quantum Sovereign Pipeline · SIH26164
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center relative">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative">
             <div className="lg:col-span-7 xl:col-span-8 min-w-0 relative z-0">
               {/* Prominent WebApp Name Banner */}
               <div className="mb-4 inline-flex items-center gap-2.5 font-mono text-xs sm:text-sm uppercase tracking-widest text-primary font-extrabold flex-wrap">
@@ -78,8 +78,8 @@ export const LandingPage = ({ onExplore }: LandingPageProps) => {
               </div>
             </div>
 
-            {/* Right Architectural Panel — mix-blend-mode lets orange text punch through */}
-            <div className="lg:col-span-5 xl:col-span-4 flex justify-start lg:justify-end shrink-0 w-full relative z-10 lg:-ml-20 xl:-ml-28">
+            {/* Right Architectural Panel — sits in its own grid column (no overlap) */}
+            <div className="lg:col-span-5 xl:col-span-4 flex justify-start lg:justify-end shrink-0 w-full relative">
               {/* Outer wrapper carries the orange sketch shadow */}
               <div className="w-full max-w-sm relative" style={{boxShadow: '12px 12px 0px #ff3300'}}>
 

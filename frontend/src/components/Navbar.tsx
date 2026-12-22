@@ -171,7 +171,7 @@ export const Navbar = ({
             <button
               onClick={onStartTour}
               title="Launch Guided Tour Onboarding"
-              className="inline-flex items-center px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-mono border border-primary bg-primary text-white font-bold hover:bg-primary-deep transition-colors"
+              className="inline-flex items-center whitespace-nowrap px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-mono border border-primary bg-primary text-white font-bold hover:bg-primary-deep transition-colors"
             >
               ★ TOUR
             </button>
@@ -191,7 +191,7 @@ export const Navbar = ({
             <button
               onClick={onSeedDemo}
               title="Seed Default Demo Services"
-              className="hidden xl:inline-flex items-center px-2 py-0.5 text-[10px] font-mono border border-[#e5e5e5] bg-white text-secondary hover:border-primary hover:text-primary transition-colors"
+              className="hidden xl:inline-flex items-center whitespace-nowrap px-2 py-0.5 text-[10px] font-mono border border-[#e5e5e5] bg-white text-secondary hover:border-primary hover:text-primary transition-colors"
             >
               RE-SEED
             </button>
@@ -278,7 +278,7 @@ export const Navbar = ({
         >
           <nav
             aria-label="Cryptographic Discovery Modules"
-            className="flex w-max items-center gap-1 sm:gap-1.5 px-3 sm:px-6 py-1.5"
+            className="flex w-max min-w-full items-center justify-start lg:justify-center gap-1 sm:gap-1.5 px-3 sm:px-6 py-1.5"
           >
             {navItems.map((item) => {
               const Icon = item.icon;

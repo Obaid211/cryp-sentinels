@@ -194,13 +194,9 @@ export const RemediationCenter = () => {
                   <div className="flex flex-wrap gap-3">
                     {item.source && (
                       <span className={`border px-2 py-0.5 font-bold text-[10px] uppercase ${
-                        item.source === 'source_code' ? 'text-violet-700 bg-violet-50 border-violet-200' :
-                        item.source === 'dependency' ? 'text-amber-700 bg-amber-50 border-amber-200' :
-                        item.source === 'container' ? 'text-emerald-700 bg-emerald-50 border-emerald-200' :
-                        item.source === 'binary' ? 'text-gray-700 bg-gray-50 border-gray-200' :
-                        item.source === 'hsm' ? 'text-purple-700 bg-purple-50 border-purple-200' :
-                        item.source === 'cloud_kms' ? 'text-sky-700 bg-sky-50 border-sky-200' :
-                        'text-blue-700 bg-blue-50 border-blue-200'
+                        item.source === 'binary' ? 'text-tertiary bg-white border-[#e5e5e5]' :
+                        item.source === 'tls' ? 'text-primary bg-white border-primary' :
+                        'text-secondary bg-white border-secondary'
                       }`}>
                         {item.source === 'source_code' ? 'Source Code' :
                          item.source === 'dependency' ? 'Dependency' :

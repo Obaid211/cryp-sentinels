@@ -696,6 +696,30 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   </div>
                 </form>
 
+                <button
+                  type="button"
+                  onClick={handleQuickDemoAccess}
+                  disabled={busy}
+                  style={{
+                    ...outlineBtnStyle,
+                    border: '2px solid var(--severity-safe)',
+                    color: 'var(--severity-safe)',
+                    background: 'rgba(16, 185, 129, 0.06)',
+                    fontWeight: 700,
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = 'rgba(16, 185, 129, 0.16)'
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = 'rgba(16, 185, 129, 0.06)'
+                  }}
+                >
+                  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                    <span style={{ display: 'inline-block', width: '7px', height: '7px', borderRadius: '50%', backgroundColor: 'var(--severity-safe)' }} />
+                    Quick Demo Access (Guest Mode)
+                  </span>
+                </button>
+
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                   <div style={{ flex: '1', height: '1px', background: 'var(--border)' }} />
                   <span style={{ ...labelStyles, fontSize: '10px', color: 'var(--text-muted)' }}>OR</span>
@@ -732,35 +756,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       />
                     </svg>
                     Sign in with GitHub
-                  </span>
-                </button>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div style={{ flex: '1', height: '1px', background: 'var(--border)' }} />
-                  <span style={{ ...labelStyles, fontSize: '10px', color: 'var(--text-muted)' }}>EVALUATION</span>
-                  <div style={{ flex: '1', height: '1px', background: 'var(--border)' }} />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleQuickDemoAccess}
-                  disabled={busy}
-                  style={{
-                    ...outlineBtnStyle,
-                    borderColor: 'var(--severity-safe)',
-                    color: 'var(--severity-safe)',
-                    background: 'rgba(16, 185, 129, 0.06)',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'rgba(16, 185, 129, 0.16)'
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'rgba(16, 185, 129, 0.06)'
-                  }}
-                >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                    <span style={{ display: 'inline-block', width: '7px', height: '7px', borderRadius: '50%', backgroundColor: 'var(--severity-safe)' }} />
-                    Quick Demo Access (Guest Mode)
                   </span>
                 </button>
               </>

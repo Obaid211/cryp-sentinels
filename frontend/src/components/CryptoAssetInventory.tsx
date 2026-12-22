@@ -68,13 +68,13 @@ interface AssetDetail {
 
 // Phase 1: Source type display helpers
 const SOURCE_BADGE: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
-  tls: { label: 'TLS/Network', icon: <Globe className="h-3 w-3" />, color: 'text-blue-700 bg-blue-50 border-blue-200' },
-  source_code: { label: 'Source Code', icon: <Code className="h-3 w-3" />, color: 'text-violet-700 bg-violet-50 border-violet-200' },
-  dependency: { label: 'Dependency', icon: <Package className="h-3 w-3" />, color: 'text-amber-700 bg-amber-50 border-amber-200' },
-  container: { label: 'Container', icon: <Box className="h-3 w-3" />, color: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
-  binary: { label: 'Binary', icon: <Cpu className="h-3 w-3" />, color: 'text-gray-700 bg-gray-50 border-gray-200' },
-  hsm: { label: 'Hardware/HSM', icon: <HardDrive className="h-3 w-3" />, color: 'text-purple-700 bg-purple-50 border-purple-200' },
-  cloud_kms: { label: 'Cloud KMS', icon: <Cloud className="h-3 w-3" />, color: 'text-sky-700 bg-sky-50 border-sky-200' },
+  tls: { label: 'TLS/Network', icon: <Globe className="h-3 w-3" />, color: 'text-primary bg-white border-primary' },
+  source_code: { label: 'Source Code', icon: <Code className="h-3 w-3" />, color: 'text-secondary bg-white border-secondary' },
+  dependency: { label: 'Dependency', icon: <Package className="h-3 w-3" />, color: 'text-secondary bg-white border-secondary' },
+  container: { label: 'Container', icon: <Box className="h-3 w-3" />, color: 'text-secondary bg-white border-secondary' },
+  binary: { label: 'Binary', icon: <Cpu className="h-3 w-3" />, color: 'text-tertiary bg-white border-[#e5e5e5]' },
+  hsm: { label: 'Hardware/HSM', icon: <HardDrive className="h-3 w-3" />, color: 'text-secondary bg-white border-secondary' },
+  cloud_kms: { label: 'Cloud KMS', icon: <Cloud className="h-3 w-3" />, color: 'text-secondary bg-white border-secondary' },
 };
 
 const BIZ_CRIT_COLOR: Record<string, string> = {
