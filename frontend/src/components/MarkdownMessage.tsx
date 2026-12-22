@@ -28,6 +28,7 @@ const INLINE_SOURCE = [
   '(\\$[^$\\n]+\\$)', // 5 inline math
   '(\\*[^*\\n]+\\*)', // 6 italic
   '(\\[[^\\]\\n]+\\]\\([^)\\n]+\\))', // 7 link
+  '(<br\\s*/?>)', // 8 <br> — Gemini emits these inside table cells
 ].join('|')
 
 export function renderInline(text: string, keyPrefix = 'in'): React.ReactNode[] {
@@ -81,6 +82,8 @@ export function renderInline(text: string, keyPrefix = 'in'): React.ReactNode[] 
           {renderInline(token.slice(1, -1), key)}
         </em>,
       )
+    } else if (m[8]) {
+      out.push(<br key={key} />)
     } else if (m[7]) {
       const linkMatch = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token)
       const label = linkMatch ? linkMatch[1] : token
@@ -361,7 +364,7 @@ function renderBlock(block: Block, idx: number): React.ReactNode {
                 {block.header.map((cell, c) => (
                   <th
                     key={`${key}-h-${c}`}
-                    className="border border-[#e5e5e5] bg-[#faf9f5] px-2 py-1.5 font-mono font-bold uppercase tracking-wide text-secondary"
+                    className="border border-[#e5e5e5] bg-[#faf9f5] px-2 py-1.5 font-mono font-bold uppercase tracking-wide text-secondary break-words"
                     style={block.align[c] ? { textAlign: block.align[c] as 'left' } : undefined}
                   >
                     {renderInline(cell, `${key}-h-${c}`)}
@@ -375,7 +378,7 @@ function renderBlock(block: Block, idx: number): React.ReactNode {
                   {row.map((cell, c) => (
                     <td
                       key={`${key}-r-${r}-${c}`}
-                      className="border border-[#e5e5e5] px-2 py-1.5 align-top"
+                      className="border border-[#e5e5e5] px-2 py-1.5 align-top break-words"
                       style={block.align[c] ? { textAlign: block.align[c] as 'left' } : undefined}
                     >
                       {renderInline(cell, `${key}-r-${r}-${c}`)}
