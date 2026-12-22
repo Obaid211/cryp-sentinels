@@ -31,6 +31,37 @@ interface CryptographicAssistantProps {
 }
 
 /**
+ * Copies text to the clipboard. Tries the async Clipboard API first and falls
+ * back to a hidden textarea + execCommand when the API is missing or rejects
+ * (permission denied, insecure context, embedded webview).
+ */
+async function writeToClipboard(text: string): Promise<boolean> {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // fall through to the legacy path
+    }
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(area);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Consumes the SSE stream from /api/assistant/chat/stream and forwards frames
  * to the given handlers. Resolves true when at least one frame was received;
  * false lets the caller fall back to the single-shot /api/assistant/chat call.
@@ -162,27 +193,15 @@ export const CryptographicAssistant: React.FC<CryptographicAssistantProps> = ({ 
   }, [fetchStatus]);
 
   const handleCopyMessage = async (text: string, index: number) => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-      } else {
-        // Fallback for insecure contexts / older browsers
-        const area = document.createElement('textarea');
-        area.value = text;
-        area.style.position = 'fixed';
-        area.style.opacity = '0';
-        document.body.appendChild(area);
-        area.select();
-        document.execCommand('copy');
-        document.body.removeChild(area);
-      }
-      setCopiedIndex(index);
-      window.setTimeout(() => {
-        setCopiedIndex((current) => (current === index ? null : current));
-      }, 1600);
-    } catch (err) {
-      console.error('Copy failed:', err);
+    const copied = await writeToClipboard(text);
+    if (!copied) {
+      console.error('Copy failed: clipboard unavailable in this context');
+      return;
     }
+    setCopiedIndex(index);
+    window.setTimeout(() => {
+      setCopiedIndex((current) => (current === index ? null : current));
+    }, 1600);
   };
 
   const handleSendMessage = async (textToSend?: string) => {
