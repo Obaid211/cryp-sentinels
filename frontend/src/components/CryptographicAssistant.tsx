@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Bot, Send, RefreshCw, Zap, Lock } from 'lucide-react';
 import { API_BASE_URL } from '../config';
+import { MarkdownMessage } from './MarkdownMessage';
 
 interface ChatMessage {
   sender: 'user' | 'assistant';
@@ -247,7 +248,7 @@ export const CryptographicAssistant: React.FC<CryptographicAssistantProps> = ({ 
               </div>
 
               <div
-                className={`max-w-2xl p-4 border text-xs leading-relaxed ${
+                className={`${msg.sender === 'user' ? 'max-w-2xl' : 'max-w-3xl w-full'} p-4 border text-xs leading-relaxed ${
                   msg.sender === 'user'
                     ? 'bg-secondary text-white border-secondary font-mono shadow-flat-sm'
                     : 'bg-white text-secondary border-[#e5e5e5] shadow-flat-sm'
@@ -258,7 +259,11 @@ export const CryptographicAssistant: React.FC<CryptographicAssistantProps> = ({ 
                     {msg.topic}
                   </div>
                 )}
-                <div className="whitespace-pre-wrap font-mono text-sm">{msg.text}</div>
+                {msg.sender === 'user' ? (
+                  <div className="whitespace-pre-wrap font-mono text-sm">{msg.text}</div>
+                ) : (
+                  <MarkdownMessage text={msg.text} />
+                )}
               </div>
             </div>
           ))}
@@ -266,7 +271,13 @@ export const CryptographicAssistant: React.FC<CryptographicAssistantProps> = ({ 
           {loading && (
             <div className="flex items-center gap-2.5 text-xs font-mono text-primary p-3 bg-white border border-[#e5e5e5] max-w-md shadow-flat-sm">
               <span className="inline-block h-2 w-2 bg-primary animate-ping" />
-              <span>Analyzing cryptographic query with {mode === 'OFFLINE' ? 'Sovereign Engine' : 'Gemini 3.6 Flash'}...</span>
+              <span>
+                Analyzing cryptographic query with{' '}
+                {mode === 'OFFLINE' || !status?.gemini_connected
+                  ? 'Sovereign Engine'
+                  : status.primary_model || 'Gemini'}
+                ...
+              </span>
             </div>
           )}
 
